@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ajay Samalati • Ai Creative Space</title>
+  <style>
+    :root {
+      --accent: #ff2a3c;
+      --accent-bright: #ff3b4d;
+      --accent-soft: #ff7a86;
+      --accent-glow: rgba(255, 42, 60, 0.35);
+      --text-primary: #f5f5f5;
+      --text-secondary: #d4d4d8;
+      --text-muted: #a1a1aa;
+      --border-subtle: rgba(255, 255, 255, 0.16);
+      --surface-glass: rgba(12, 10, 12, 0.54);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #000;
+      color: var(--text-primary);
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      overscroll-behavior: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    canvas#canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 0;
+      pointer-events: none;
+      background: #000;
+    }
+
+    .edge-accent {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 6px;
+      background: var(--accent);
+      box-shadow: 0 0 18px var(--accent-glow);
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    /* Top Navigation Bar */
+    .top-nav {
+      position: fixed;
+      top: 0;
+      left: 6px;
+      right: 0;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 40px;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.94) 55%, rgba(0, 0, 0, 0.6) 82%, rgba(0, 0, 0, 0));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .nav-links a {
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 0.94rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent-bright);
+    }
+
+    .nav-cta-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 22px;
+      background: var(--accent);
+      color: #ffffff;
+      border: 1px solid var(--accent-bright);
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 0 18px var(--accent-glow);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .nav-cta:hover {
+      background: var(--accent-bright);
+      transform: translateY(-1px);
+      box-shadow: 0 0 24px rgba(255, 42, 60, 0.6);
+    }
+
+    .cta-menu {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      min-width: 245px;
+      padding: 10px;
+      background: rgba(12, 10, 12, 0.92);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+    }
+
+    .cta-menu.open {
+      display: flex;
+    }
+
+    .cta-menu a {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 12px;
+      border-radius: 6px;
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 0.85rem;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .cta-menu a:hover {
+      background: rgba(255, 42, 60, 0.18);
+      color: #ffffff;
+    }
+
+    .cta-menu-label {
+      color: var(--accent-bright);
+      font-weight: 700;
+    }
+
+    main.portfolio {
+      position: relative;
+      z-index: 2;
+      width: min(94vw, 1340px);
+      margin: 0 auto;
+      padding: 104px 28px 68px 36px;
+      background: transparent;
+      perspective: 1200px;
+      overflow-x: clip;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--accent-bright);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+    }
+
+    h1, h2, h3, p {
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Hero */
+    .hero {
+      min-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-bottom: 110px;
+    }
+
+    .hero-title {
+      margin: 0 0 14px;
+      font-size: clamp(2.9rem, 6.2vw, 4.5rem);
+      font-weight: 800;
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 20px;
+      font-size: clamp(1.2rem, 2.3vw, 1.55rem);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--accent-bright);
+    }
+
+    .hero-roles {
+      margin: 0 0 32px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--accent-bright);
+    }
+
+    .accent-rule {
+      width: 245px;
+      height: 2px;
+      background: var(--accent);
+      border: 0;
+      margin: 0 0 26px;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .hero-tagline {
+      margin: 0 0 56px;
+      font-size: 1.1rem;
+      line-height: 1.65;
+      color: var(--text-primary);
+    }
+
+    .hero-highlight {
+      display: grid;
+      grid-template-columns: 56px 220px 1fr;
+      align-items: center;
+      gap: 20px;
+      padding: 24px 28px;
+      margin: 0 0 88px;
+      background: var(--surface-glass);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+    }
+
+    .hero-highlight-num {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--accent-bright);
+    }
+
+    .hero-highlight-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      line-height: 1.35;
+      color: #ffffff;
+    }
+
+    .hero-highlight-desc {
+      font-size: 0.94rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .hero-closing {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.55;
+      letter-spacing: 0.02em;
+      color: var(--accent-bright);
+    }
+
+    /* Standard Sections */
+    .section {
+      padding: 92px 0;
+      scroll-margin-top: 76px;
+    }
+
+    .section-title {
+      margin: 0 0 18px;
+      font-size: clamp(1.9rem, 3.6vw, 2.55rem);
+      font-weight: 800;
+      line-height: 1.15;
+      color: #ffffff;
+    }
+
+    .section-rule {
+      width: 100%;
+      height: 1px;
+      border: 0;
+      background: var(--border-subtle);
+      margin: 0 0 28px;
+    }
+
+    .prose p {
+      margin: 0 0 20px;
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+
+    .prose p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* 02 / What I Create */
+    .create-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .create-card {
+      padding: 22px 24px;
+      background: var(--surface-glass);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease;
+    }
+
+    .create-card:hover {
+      border-color: rgba(255, 42, 60, 0.45);
+    }
+
+    .create-card h3 {
+      margin: 0 0 10px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+    }
+
+    .create-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    /* 03 / Featured Projects */
+    .project-list {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .project-item {
+      padding: 22px 26px;
+      background: rgba(12, 10, 12, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+      transition: border-color 0.25s ease;
+    }
+
+    .project-item:hover {
+      border-color: rgba(255, 42, 60, 0.42);
+    }
+
+    .project-item h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--accent-bright);
+    }
+
+    .project-item p {
+      margin: 0 0 12px;
+      font-size: 0.96rem;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+
+    .video-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: rgba(255, 42, 60, 0.14);
+      border: 1px solid rgba(255, 42, 60, 0.55);
+      border-radius: 999px;
+      color: var(--accent-bright);
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .video-link:hover {
+      background: rgba(255, 42, 60, 0.28);
+      border-color: var(--accent-bright);
+      color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+
+    .projects-note {
+      margin: 34px 0 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Highlighted Text Hover Letter-Jump Animation */
+    .jump-text {
+      cursor: pointer;
+    }
+
+    .jump-word {
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .jump-char {
+      display: inline-block;
+      will-change: transform;
+    }
+
+    .jump-text:hover .jump-char {
+      animation: letterJump 0.55s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 18ms) both;
+    }
+
+    @keyframes letterJump {
+      0% {
+        transform: translateY(0) scale(1);
+      }
+      40% {
+        transform: translateY(-9px) scale(1.12);
+        text-shadow: 0 0 14px rgba(255, 42, 60, 0.85);
+      }
+      75% {
+        transform: translateY(2px) scale(0.98);
+      }
+      100% {
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* 04 / My Creative Toolkit */
+    .toolkit-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface-glass);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .toolkit-table th,
+    .toolkit-table td {
+      width: 33.333%;
+      vertical-align: top;
+      text-align: left;
+      padding: 22px 24px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .toolkit-table th {
+      font-size: 0.96rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+    }
+
+    .toolkit-table ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .toolkit-table li {
+      font-size: 0.94rem;
+      line-height: 1.85;
+      color: var(--text-secondary);
+    }
+
+    /* 05 / My Creative Workflow */
+    .workflow-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface-glass);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .workflow-table td {
+      padding: 18px 22px;
+      border: 1px solid var(--border-subtle);
+      vertical-align: middle;
+    }
+
+    .workflow-num {
+      width: 72px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent-bright);
+    }
+
+    .workflow-row {
+      will-change: transform, opacity;
+    }
+
+    .workflow-step {
+      width: 250px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      line-height: 1.35;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+    }
+
+    .workflow-desc {
+      font-size: 0.94rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    /* 06 / Experience & Achievements */
+    .exp-role {
+      margin: 0 0 18px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--accent-bright);
+    }
+
+    /* 07 / My Creative Philosophy */
+    .philosophy-quote {
+      margin: 34px 0 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--accent-bright);
+    }
+
+    /* 08 / Let's Connect */
+    .connect-headline {
+      margin: 18px 0 22px;
+      font-size: clamp(2.3rem, 5.2vw, 3.6rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .connect-headline .accent-word {
+      color: var(--accent-bright);
+    }
+
+    .connect-name {
+      margin: 0 0 28px;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--accent-soft);
+    }
+
+    .connect-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 84px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .connect-table td {
+      padding: 18px 22px;
+      border: 1px solid var(--border-subtle);
+      font-size: 0.94rem;
+    }
+
+    .connect-label {
+      width: 190px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--accent-bright);
+    }
+
+    .connect-value {
+      color: var(--text-primary);
+    }
+
+    .connect-value a {
+      color: var(--text-primary);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(255, 59, 77, 0.45);
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .connect-value a:hover {
+      color: var(--accent-bright);
+      border-color: var(--accent-bright);
+    }
+
+    .closing-space {
+      padding: 20px 0 88px;
+    }
+
+    .closing-space-title {
+      margin: 12px 0 14px;
+      font-size: 1.48rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+    }
+
+    .closing-space-desc {
+      margin: 0;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+    }
+
+    .page-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .section-title,
+    .hero-title,
+    .hero-subtitle,
+    .connect-headline,
+    .philosophy-quote {
+      will-change: transform, opacity, clip-path;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .jump-text:hover .jump-char {
+        animation: none !important;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .top-nav {
+        padding: 14px 18px;
+      }
+
+      .nav-links {
+        gap: 16px;
+      }
+
+      main.portfolio {
+        width: 100%;
+        padding: 88px 18px 56px 24px;
+      }
+
+      .hero-highlight {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .create-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .toolkit-table,
+      .toolkit-table thead,
+      .toolkit-table tbody,
+      .toolkit-table tr,
+      .toolkit-table th,
+      .toolkit-table td,
+      .workflow-table,
+      .workflow-table tbody,
+      .workflow-table tr,
+      .workflow-table td,
+      .connect-table,
+      .connect-table tbody,
+      .connect-table tr,
+      .connect-table td {
+        display: block;
+        width: 100%;
+      }
+
+      .workflow-num,
+      .workflow-step,
+      .connect-label {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+  <div class="edge-accent" aria-hidden="true"></div>
+
+  <header class="top-nav">
+    <nav class="nav-links" aria-label="Primary Navigation">
+      <a href="#home">Home</a>
+      <a href="#about">About</a>
+      <a href="#work">Work</a>
+    </nav>
+    <div class="nav-cta-wrap">
+      <a class="nav-cta" id="get-in-touch-btn" href="mailto:ajayapplywizz@gmail.com">Get In Touch</a>
+      <div class="cta-menu" id="cta-menu" role="menu" aria-label="Direct Contact Options">
+        <a href="mailto:ajayapplywizz@gmail.com" role="menuitem">
+          <span class="cta-menu-label">Mail</span>
+          <span>Ajayapplywizz@gmail.com</span>
+        </a>
+        <a href="tel:9347272253" role="menuitem">
+          <span class="cta-menu-label">Mobile</span>
+          <span>9347272253</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="portfolio">
+    <!-- Hero -->
+    <section class="hero" id="home">
+      <p class="eyebrow">Hey I'm</p>
+      <h1 class="hero-title">Ajay<br />Samalati</h1>
+      <p class="hero-subtitle">Ai Creative Space</p>
+      <p class="hero-roles">Creative Technologist | Prompt Engineer | Ai Video Editor</p>
+      <hr class="accent-rule" />
+      <p class="hero-tagline">
+        Imagination Meets Artificial Intelligence.<br />
+        Ideas Become Visual Experiences.
+      </p>
+
+      <div class="hero-highlight">
+        <div class="hero-highlight-num">01</div>
+        <div class="hero-highlight-title">Creative<br />Storytelling</div>
+        <div class="hero-highlight-desc">
+          Ai-Powered Visuals Shaped With Intention, Detail And Cinematic Direction.
+        </div>
+      </div>
+
+      <p class="hero-closing">
+        A Creative Practice At The Intersection Of<br />
+        Story, Design And Emerging Ai Technology.
+      </p>
+    </section>
+
+    <!-- 01 / About Me -->
+    <section class="section" id="about">
+      <p class="eyebrow">01 / About Me</p>
+      <h2 class="section-title">About Me</h2>
+      <hr class="section-rule" />
+      <div class="prose">
+        <p>
+          I'm Ajay Samalati, A Creative Technologist, Prompt Engineer, And Ai Video Editor With 1 Year Of
+          Experience Creating Ai-Powered Visual Content.
+        </p>
+        <p>
+          I Combine Creative Storytelling, Prompt Engineering, Ai Video Generation, And Video Editing To Transform
+          Ideas Into Engaging Visual Experiences. My Work Includes Recreating Viral Instagram Reels, Developing
+          Cinematic Portraits, Creating Brand Advertisements, Producing Talking-Avatar Videos, And Building
+          Promotional Content.
+        </p>
+        <p>
+          I Enjoy Experimenting With Emerging Ai Technologies And Finding Practical, Creative Ways To Turn
+          Concepts Into Compelling Visual Stories.
+        </p>
+      </div>
+    </section>
+
+    <!-- 02 / What I Create -->
+    <section class="section" id="what-i-create">
+      <p class="eyebrow">02 / What I Create</p>
+      <h2 class="section-title">What I Create</h2>
+      <hr class="section-rule" />
+      <div class="create-grid">
+        <article class="create-card">
+          <h3>Ai Video Generation</h3>
+          <p>Building Visual Scenes And Sequences With Generative Video Tools.</p>
+        </article>
+        <article class="create-card">
+          <h3>Prompt Engineering</h3>
+          <p>Writing And Refining Prompts For More Intentional Creative Output.</p>
+        </article>
+        <article class="create-card">
+          <h3>Cinematic Ai Portraits</h3>
+          <p>Developing Expressive, Cinematic Portrait Concepts.</p>
+        </article>
+        <article class="create-card">
+          <h3>Viral Reel Recreations</h3>
+          <p>Reinterpreting Trending Short-Form Formats With Ai Workflows.</p>
+        </article>
+        <article class="create-card">
+          <h3>Brand Advertisements</h3>
+          <p>Creating Promotional Stories And Commercial-Style Visuals.</p>
+        </article>
+        <article class="create-card">
+          <h3>Ai Avatar Videos</h3>
+          <p>Producing Talking-Avatar Presentations And Communication Videos.</p>
+        </article>
+        <article class="create-card">
+          <h3>Product Promotions</h3>
+          <p>Turning Product Ideas Into Engaging Promotional Content.</p>
+        </article>
+        <article class="create-card">
+          <h3>Editing &amp; Motion Graphics</h3>
+          <p>Bringing Generated Scenes Together With Pacing, Sound And Motion.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 03 / Featured Projects -->
+    <section class="section" id="work">
+      <p class="eyebrow">03 / Featured Projects</p>
+      <h2 class="section-title">Featured Projects</h2>
+      <hr class="section-rule" />
+      <div class="project-list">
+        <article class="project-item">
+          <h3>Viral Instagram Reel Recreations</h3>
+          <p>
+            Recreating Trending Instagram Reels Using Ai Tools, Cinematic Visuals, Prompt Development, And
+            Creative Editing.
+          </p>
+          <a class="video-link" href="https://drive.google.com/file/d/1sLb3fTSr54Dy-sZRSh5-ZFZYqveoI6l4/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+            Watch Ai Video 01 ↗
+          </a>
+        </article>
+        <article class="project-item">
+          <h3>Applywizz / Applywizard Campaigns</h3>
+          <p>
+            Promotional And Recruitment-Focused Content, App Advertisements, Explainer Videos, And Ai Avatar
+            Presentations.
+          </p>
+          <a class="video-link" href="https://drive.google.com/file/d/19er57GXdW1qxYLdWpKMirX47YUe8z5pV/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+            Watch Ai Video 02 ↗
+          </a>
+        </article>
+        <article class="project-item">
+          <h3>Cinematic Ai Portraits</h3>
+          <p>
+            Visually Engaging Cinematic Portrait Concepts Developed Through Ai Image And Video Generation
+            Workflows.
+          </p>
+          <a class="video-link" href="https://drive.google.com/file/d/1rfH5_GLWvEQR86Y0pnv0DhLr47j2vcaf/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+            Watch Ai Video 03 ↗
+          </a>
+        </article>
+        <article class="project-item">
+          <h3>Ai Avatar Videos</h3>
+          <p>Talking-Avatar Presentations And Ai-Powered Communication Videos.</p>
+          <a class="video-link" href="https://drive.google.com/file/d/1DV9aZp6Qovn8R2EXKNgHYUzbjQaU1yk2/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+            Watch Ai Video 04 ↗
+          </a>
+        </article>
+        <article class="project-item">
+          <h3>Commercial-Style Ai Advertisements</h3>
+          <p>
+            Promotional Videos Built From Creative Concepts, Visual Direction, Storytelling, And Ai-Generated Scenes.
+          </p>
+          <a class="video-link" href="https://drive.google.com/file/d/1Kp2FuSx3dQgd-pPPD2bu1n3Ve7W9P78F/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
+            Watch Ai Video 05 ↗
+          </a>
+        </article>
+      </div>
+      <p class="projects-note">Click Any Video Link Above To Watch The Ai Video On Google Drive.</p>
+    </section>
+
+    <!-- 04 / Ai Poster Design -->
+    <section class="section" id="posters">
+      <p class="eyebrow">04 / Ai Poster Design</p>
+      <h2 class="section-title">Ai Poster Design</h2>
+      <hr class="section-rule" />
+      <div class="prose" style="margin-bottom: 28px;">
+        <p>
+          Alongside Ai Video Production, I Also Design Posters Using Ai Tools, Blending Visual Storytelling,
+          Composition, And Dramatic Lighting To Craft High-Impact Brand And Promotional Posters.
+        </p>
+      </div>
+      <div class="create-grid">
+        <article class="create-card">
+          <h3>Promotional &amp; Campaign Posters</h3>
+          <p>Designing Eye-Catching Poster Visuals For Brand Launches, Hiring Drives, And Digital Campaigns.</p>
+        </article>
+        <article class="create-card">
+          <h3>Cinematic Key Art</h3>
+          <p>Crafting High-Contrast Ai Poster Concepts With Intentional Color Grading And Story-Driven Framing.</p>
+        </article>
+        <article class="create-card">
+          <h3>Social Media Flyers</h3>
+          <p>Producing Cohesive Visual Posters Tailored For Instagram, Linkedin, And Online Announcements.</p>
+        </article>
+        <article class="create-card">
+          <h3>Typography &amp; Layout</h3>
+          <p>Pairing Ai-Generated Artwork With Bold Headlines, Clean Hierarchy, And Modern Visual Balance.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 05 / My Creative Toolkit -->
+    <section class="section" id="toolkit">
+      <p class="eyebrow">05 / My Creative Toolkit</p>
+      <h2 class="section-title">My Creative Toolkit</h2>
+      <hr class="section-rule" />
+      <table class="toolkit-table">
+        <thead>
+          <tr>
+            <th>Ai Video &amp; Avatar</th>
+            <th>Ai Research &amp; Creative</th>
+            <th>Editing Tools</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <ul>
+                <li>Heygen</li>
+                <li>Higgsfield</li>
+                <li>Synthesia</li>
+                <li>Google Flow</li>
+              </ul>
+            </td>
+            <td>
+              <ul>
+                <li>Claude Ai</li>
+                <li>Gemini</li>
+                <li>Chatgpt</li>
+              </ul>
+            </td>
+            <td>
+              <ul>
+                <li>1. Capcut</li>
+                <li>2. Claudeai</li>
+                <li>3. Gemini Ai</li>
+              </ul>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 06 / My Creative Workflow -->
+    <section class="section" id="workflow">
+      <p class="eyebrow">06 / My Creative Workflow</p>
+      <h2 class="section-title">My Creative Workflow</h2>
+      <hr class="section-rule" />
+      <table class="workflow-table">
+        <tbody>
+          <tr class="workflow-row">
+            <td class="workflow-num">01</td>
+            <td class="workflow-step">Reference Analysis</td>
+            <td class="workflow-desc">Understand The Visual Style, Storytelling, Pacing, And Structure.</td>
+          </tr>
+          <tr class="workflow-row">
+            <td class="workflow-num">02</td>
+            <td class="workflow-step">Script<br />Development</td>
+            <td class="workflow-desc">Shape The Concept And Write A Clear, Connected Script.</td>
+          </tr>
+          <tr class="workflow-row">
+            <td class="workflow-num">03</td>
+            <td class="workflow-step">Prompt<br />Engineering</td>
+            <td class="workflow-desc">Develop Detailed Prompts For The Intended Visual Output.</td>
+          </tr>
+          <tr class="workflow-row">
+            <td class="workflow-num">04</td>
+            <td class="workflow-step">Ai Video<br />Generation</td>
+            <td class="workflow-desc">Create Scenes And Visual Sequences With Ai Tools.</td>
+          </tr>
+          <tr class="workflow-row">
+            <td class="workflow-num">05</td>
+            <td class="workflow-step">Voiceover<br />Generation</td>
+            <td class="workflow-desc">Build Voiceovers That Match The Story And Visuals.</td>
+          </tr>
+          <tr class="workflow-row">
+            <td class="workflow-num">06</td>
+            <td class="workflow-step">Editing &amp;<br />Finalization</td>
+            <td class="workflow-desc">Combine Scenes With Sound, Motion, Timing, And Polish.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 07 / Experience & Achievements -->
+    <section class="section" id="experience">
+      <p class="eyebrow">07 / Experience &amp; Achievements</p>
+      <h2 class="section-title">Experience &amp; Achievements</h2>
+      <hr class="section-rule" />
+      <p class="exp-role">Prompt Engineer &amp; Ai Video Editor | Applywizz / Applywizard</p>
+      <div class="prose">
+        <p>
+          Worked On Ai-Powered Video Production Workflows, Including Promotional Videos, Recruitment
+          Campaigns, Ai Avatar Presentations, And Social Media Advertisements.
+        </p>
+        <p>
+          Built An End-To-End Creative Workflow Combining Script Development, Prompt Engineering, Ai Video
+          Generation, And Post-Production Sound And Motion Design.
+        </p>
+        <p>
+          My Focus Is To Create Commercially Useful Visual Content While Exploring The Creative Possibilities Of
+          Artificial Intelligence.
+        </p>
+      </div>
+    </section>
+
+    <!-- 08 / My Creative Philosophy -->
+    <section class="section" id="philosophy">
+      <p class="eyebrow">08 / My Creative Philosophy</p>
+      <h2 class="section-title">My Creative Philosophy</h2>
+      <hr class="section-rule" />
+      <div class="prose">
+        <p>
+          I Believe Ai Is Not A Replacement For Creativity. It Is A Powerful Medium That Allows Creative Minds To
+          Explore New Possibilities.
+        </p>
+        <p>
+          My Goal Is To Bridge Imagination And Technology Through Cinematic Storytelling, Creative Direction, And
+          Precision-Driven Ai Workflows.
+        </p>
+      </div>
+      <p class="philosophy-quote">I Don't Just Generate Videos. I Build Visual Experiences.</p>
+    </section>
+
+    <!-- 09 / Let's Connect -->
+    <section class="section" id="connect">
+      <p class="eyebrow">09 / Let's Connect</p>
+      <h2 class="connect-headline">
+        Have An Idea?<br />
+        Let's Make It<br />
+        <span class="accent-word">Extraordinary.</span>
+      </h2>
+      <p class="connect-name">Ajay Samalati</p>
+      <hr class="section-rule" />
+      <table class="connect-table">
+        <tbody>
+          <tr>
+            <td class="connect-label">Email</td>
+            <td class="connect-value">
+              <a href="mailto:ajayapplywizz@gmail.com">Ajayapplywizz@gmail.com</a>
+            </td>
+          </tr>
+          <tr>
+            <td class="connect-label">Mobile</td>
+            <td class="connect-value">
+              <a href="tel:9347272253">9347272253</a>
+            </td>
+          </tr>
+          <tr>
+            <td class="connect-label">Linkedin</td>
+            <td class="connect-value">
+              <a href="https://www.linkedin.com/in/ajay-samalati-73364138a/" target="_blank" rel="noopener noreferrer">
+                Linkedin.com/in/ajay-samalati-73364138a/
+              </a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="closing-space">
+        <p class="eyebrow">Creative Technology. Cinematic Storytelling. Human Imagination.</p>
+        <h3 class="closing-space-title">Ai Creative Space</h3>
+        <p class="closing-space-desc">
+          A Selected Overview Of My Creative Practice. Project Links And Original Video Samples Can Be Added As The
+          Portfolio Grows.
+        </p>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span>Ajay Samalati • Ai Creative Space</span>
+    </footer>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script>
+    (() => {
+      // Top-right Get In Touch direct contact menu toggle
+      const ctaBtn = document.getElementById('get-in-touch-btn');
+      const ctaMenu = document.getElementById('cta-menu');
+
+      ctaBtn.addEventListener('click', () => {
+        ctaMenu.classList.toggle('open');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!ctaBtn.contains(e.target) && !ctaMenu.contains(e.target)) {
+          ctaMenu.classList.remove('open');
+        }
+      });
+
+      // Apply hover letter-jump animation only to the main headings / key highlights
+      const highlightSelector = [
+        '.hero-title',
+        '.hero-subtitle',
+        '.section-title',
+        '.philosophy-quote',
+        '.connect-headline .accent-word'
+      ].join(', ');
+
+      function splitTextToJumpChars(el) {
+        if (el.dataset.jumpReady === '1') return;
+        el.dataset.jumpReady = '1';
+        el.classList.add('jump-text');
+
+        let charIndex = 0;
+        const nodes = Array.from(el.childNodes);
+
+        nodes.forEach((node) => {
+          if (node.nodeType !== Node.TEXT_NODE) return;
+          const text = node.textContent;
+          if (!text || !text.trim()) return;
+
+          const frag = document.createDocumentFragment();
+          const tokens = text.split(/(\s+)/);
+
+          tokens.forEach((token) => {
+            if (!token) return;
+            if (/^\s+$/.test(token)) {
+              frag.appendChild(document.createTextNode(' '));
+              return;
+            }
+            const wordSpan = document.createElement('span');
+            wordSpan.className = 'jump-word';
+            for (const ch of token) {
+              const charSpan = document.createElement('span');
+              charSpan.className = 'jump-char';
+              charSpan.style.setProperty('--i', String(charIndex % 32));
+              charSpan.textContent = ch;
+              wordSpan.appendChild(charSpan);
+              charIndex++;
+            }
+            frag.appendChild(wordSpan);
+          });
+
+          el.replaceChild(frag, node);
+        });
+      }
+
+      document.querySelectorAll(highlightSelector).forEach(splitTextToJumpChars);
+
+      // Reference-video-inspired GSAP + ScrollTrigger foreground choreography (background stays 100% constant)
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let gsapCtx = null;
+
+      function initMotion() {
+        if (prefersReducedMotion || !window.gsap || !window.ScrollTrigger) return;
+        const { gsap, ScrollTrigger } = window;
+        gsap.registerPlugin(ScrollTrigger);
+
+        gsapCtx = gsap.context(() => {
+          // Phase 01 & 02: Cinematic opening & Hero masked typography
+          gsap.from('#canvas', {
+            scale: 1.07,
+            opacity: 0.2,
+            duration: 1.4,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity'
+          });
+
+          const heroTl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+          heroTl
+            .from('.hero .eyebrow', {
+              clipPath: 'inset(0 100% 0 0)',
+              x: -18,
+              opacity: 0,
+              duration: 0.65,
+              clearProps: 'clipPath,transform,opacity'
+            })
+            .from('.hero-title', {
+              clipPath: 'inset(100% 0 0 0)',
+              y: 44,
+              opacity: 0,
+              duration: 0.95,
+              clearProps: 'clipPath,transform,opacity'
+            }, '-=0.35')
+            .from(['.hero-subtitle', '.hero-roles'], {
+              y: 22,
+              opacity: 0,
+              duration: 0.65,
+              stagger: 0.12,
+              clearProps: 'transform,opacity'
+            }, '-=0.5')
+            .from('.hero .accent-rule', {
+              scaleX: 0,
+              transformOrigin: 'left center',
+              duration: 0.7,
+              ease: 'power3.inOut',
+              clearProps: 'transform'
+            }, '-=0.45')
+            .from('.hero-tagline', {
+              y: 20,
+              opacity: 0,
+              duration: 0.65,
+              clearProps: 'transform,opacity'
+            }, '-=0.4')
+            .from('.hero-highlight', {
+              y: 34,
+              rotateX: 10,
+              scale: 0.96,
+              opacity: 0,
+              duration: 0.75,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity'
+            }, '-=0.35')
+            .from('.hero-closing', {
+              clipPath: 'inset(0 100% 0 0)',
+              opacity: 0,
+              duration: 0.8,
+              clearProps: 'clipPath,opacity'
+            }, '-=0.4');
+
+          // Subtle foreground parallax on hero card when scrolling into Phase 03
+          gsap.to('.hero-highlight', {
+            y: -26,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.hero',
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 1
+            }
+          });
+
+          // Shared masked section heading & rule reveals across sections
+          gsap.utils.toArray('.section').forEach((sec) => {
+            const eyebrow = sec.querySelector('.eyebrow');
+            const title = sec.querySelector('.section-title');
+            const rule = sec.querySelector('.section-rule');
+
+            const tl = gsap.timeline({
+              scrollTrigger: {
+                trigger: sec,
+                start: 'top 84%',
+                once: true
+              }
+            });
+
+            if (eyebrow) {
+              tl.from(eyebrow, {
+                clipPath: 'inset(0 100% 0 0)',
+                x: -16,
+                opacity: 0,
+                duration: 0.5,
+                ease: 'power3.out',
+                clearProps: 'clipPath,transform,opacity'
+              });
+            }
+            if (title) {
+              tl.from(title, {
+                clipPath: 'inset(0 0 100% 0)',
+                y: 28,
+                opacity: 0,
+                duration: 0.7,
+                ease: 'power4.out',
+                clearProps: 'clipPath,transform,opacity'
+              }, '-=0.32');
+            }
+            if (rule) {
+              tl.from(rule, {
+                scaleX: 0,
+                transformOrigin: 'left center',
+                duration: 0.65,
+                ease: 'power2.out',
+                clearProps: 'transform'
+              }, '-=0.45');
+            }
+          });
+
+          // Phase 03: About prose & 3D floating "What I Create" cards
+          gsap.from('#about .prose p', {
+            y: 24,
+            opacity: 0,
+            duration: 0.7,
+            stagger: 0.14,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: '#about .prose',
+              start: 'top 84%',
+              once: true
+            }
+          });
+
+          const createCards = gsap.utils.toArray('#what-i-create .create-card');
+          createCards.forEach((card, i) => {
+            const fromLeft = i % 2 === 0;
+            gsap.from(card, {
+              y: 36,
+              x: fromLeft ? -22 : 22,
+              rotateY: fromLeft ? 7 : -7,
+              rotateX: 8,
+              scale: 0.94,
+              opacity: 0,
+              duration: 0.75,
+              delay: (i % 2) * 0.08,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity',
+              scrollTrigger: {
+                trigger: card,
+                start: 'top 88%',
+                once: true
+              }
+            });
+          });
+
+          // Phase 05: Overlapping staggered project cards (#work) & AI Poster cards (#posters)
+          const projectItems = gsap.utils.toArray('#work .project-item');
+          projectItems.forEach((item, i) => {
+            const dir = i % 2 === 0 ? -28 : 28;
+            gsap.from(item, {
+              x: dir,
+              y: 32,
+              rotateY: i % 2 === 0 ? 4 : -4,
+              scale: 0.95,
+              opacity: 0,
+              duration: 0.78,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity',
+              scrollTrigger: {
+                trigger: item,
+                start: 'top 88%',
+                once: true
+              }
+            });
+          });
+
+          const posterCards = gsap.utils.toArray('#posters .create-card');
+          gsap.from('#posters .prose p', {
+            y: 22,
+            opacity: 0,
+            duration: 0.65,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: '#posters .prose',
+              start: 'top 86%',
+              once: true
+            }
+          });
+
+          posterCards.forEach((card, i) => {
+            gsap.from(card, {
+              y: 34,
+              scale: 0.93,
+              rotateX: 10,
+              opacity: 0,
+              duration: 0.72,
+              delay: i * 0.08,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity',
+              scrollTrigger: {
+                trigger: '#posters .create-grid',
+                start: 'top 86%',
+                once: true
+              }
+            });
+          });
+
+          // Phase 04: Toolkit columns & Staggered numbered workflow rows
+          gsap.from('#toolkit .toolkit-table th, #toolkit .toolkit-table td', {
+            y: 28,
+            opacity: 0,
+            duration: 0.68,
+            stagger: 0.1,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: '#toolkit .toolkit-table',
+              start: 'top 86%',
+              once: true
+            }
+          });
+
+          const workflowRows = gsap.utils.toArray('#workflow .workflow-row');
+          workflowRows.forEach((row, i) => {
+            const num = row.querySelector('.workflow-num');
+            const tl = gsap.timeline({
+              scrollTrigger: {
+                trigger: row,
+                start: 'top 90%',
+                once: true
+              }
+            });
+            tl.from(row, {
+              x: i % 2 === 0 ? -34 : 34,
+              y: 20,
+              opacity: 0,
+              duration: 0.65,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity'
+            });
+            if (num) {
+              tl.from(num, {
+                scale: 0.65,
+                opacity: 0,
+                duration: 0.45,
+                ease: 'back.out(1.6)',
+                clearProps: 'transform,opacity'
+              }, '-=0.45');
+            }
+          });
+
+          // Experience & Philosophy
+          gsap.from(['#experience .exp-role', '#experience .prose p'], {
+            y: 24,
+            opacity: 0,
+            duration: 0.68,
+            stagger: 0.12,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: '#experience',
+              start: 'top 82%',
+              once: true
+            }
+          });
+
+          gsap.from('#philosophy .prose p', {
+            y: 24,
+            opacity: 0,
+            duration: 0.68,
+            stagger: 0.14,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: '#philosophy .prose',
+              start: 'top 84%',
+              once: true
+            }
+          });
+
+          gsap.from('#philosophy .philosophy-quote', {
+            clipPath: 'inset(0 100% 0 0)',
+            x: -20,
+            opacity: 0,
+            duration: 0.9,
+            ease: 'power3.out',
+            clearProps: 'clipPath,transform,opacity',
+            scrollTrigger: {
+              trigger: '#philosophy .philosophy-quote',
+              start: 'top 88%',
+              once: true
+            }
+          });
+
+          // Phase 06: Final Cinematic Reveal (#connect)
+          const connectTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: '#connect',
+              start: 'top 80%',
+              once: true
+            }
+          });
+
+          connectTl
+            .from('.connect-headline', {
+              clipPath: 'inset(0 50% 0 50%)',
+              scale: 0.93,
+              opacity: 0,
+              duration: 0.95,
+              ease: 'power4.out',
+              clearProps: 'clipPath,transform,opacity'
+            })
+            .from('.connect-name', {
+              y: 18,
+              opacity: 0,
+              duration: 0.55,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity'
+            }, '-=0.45')
+            .from('.connect-table tr', {
+              y: 22,
+              opacity: 0,
+              duration: 0.55,
+              stagger: 0.1,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity'
+            }, '-=0.3')
+            .from('.closing-space', {
+              y: 24,
+              opacity: 0,
+              duration: 0.7,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity'
+            }, '-=0.2');
+        });
+      }
+
+      initMotion();
+      window.addEventListener('load', () => {
+        if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+      });
+      window.addEventListener('beforeunload', () => {
+        if (gsapCtx) gsapCtx.revert();
+      });
+
+      const FRAME_COUNT = 300;
+      const SMOOTHING_SPEED = 12;
+      const CONCURRENCY = 8;
+
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      // Offscreen patch canvas to cleanly remove the bottom-right corner watermark
+      const patchCanvas = document.createElement('canvas');
+      patchCanvas.width = 88;
+      patchCanvas.height = 88;
+      const patchCtx = patchCanvas.getContext('2d');
+
+      const frames = new Array(FRAME_COUNT);
+      const loaded = new Uint8Array(FRAME_COUNT);
+
+      let width = 0;
+      let height = 0;
+      let currentFrame = 0;
+      let targetFrame = 0;
+      let lastRenderedFrame = -1;
+      let needsRedraw = true;
+      let lastTime = performance.now();
+
+      function frameSrc(index) {
+        const num = String(index + 1).padStart(3, '0');
+        return `ezgif-frame-${num}.jpg`;
+      }
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = Math.max(1, Math.round(window.innerWidth * dpr));
+        height = Math.max(1, Math.round(window.innerHeight * dpr));
+        canvas.width = width;
+        canvas.height = height;
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        needsRedraw = true;
+        updateTargetFromScroll();
+      }
+
+      function updateTargetFromScroll() {
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        if (maxScroll <= 0) {
+          targetFrame = 0;
+          return;
+        }
+        const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        targetFrame = progress * (FRAME_COUNT - 1);
+      }
+
+      function findNearestLoaded(index) {
+        if (loaded[index]) return index;
+        for (let offset = 1; offset < FRAME_COUNT; offset++) {
+          const right = index + offset;
+          if (right < FRAME_COUNT && loaded[right]) return right;
+          const left = index - offset;
+          if (left >= 0 && loaded[left]) return left;
+        }
+        return -1;
+      }
+
+      function drawImageFit(img, alpha) {
+        const iw = img.naturalWidth || 1280;
+        const ih = img.naturalHeight || 720;
+        const scale = Math.min(width / iw, height / ih);
+        const dw = iw * scale;
+        const dh = ih * scale;
+        const dx = (width - dw) * 0.5;
+        const dy = (height - dh) * 0.5;
+
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(img, dx, dy, dw, dh);
+      }
+
+      function applyWatermarkPatch(baseImg, ceilImg, frac) {
+        const iw = baseImg.naturalWidth || 1280;
+        const ih = baseImg.naturalHeight || 720;
+        const scale = Math.min(width / iw, height / ih);
+        const dw = iw * scale;
+        const dh = ih * scale;
+        const dx = (width - dw) * 0.5;
+        const dy = (height - dh) * 0.5;
+
+        const wmX = 1116;
+        const wmY = 556;
+        const wmSize = 88;
+
+        patchCtx.clearRect(0, 0, wmSize, wmSize);
+        patchCtx.globalCompositeOperation = 'source-over';
+        patchCtx.globalAlpha = 1;
+        patchCtx.drawImage(baseImg, wmX, wmY - wmSize, wmSize, wmSize, 0, 0, wmSize, wmSize);
+        patchCtx.globalAlpha = 0.5;
+        patchCtx.drawImage(baseImg, wmX - wmSize, wmY, wmSize, wmSize, 0, 0, wmSize, wmSize);
+
+        if (ceilImg && frac > 0.005) {
+          patchCtx.globalAlpha = frac;
+          patchCtx.drawImage(ceilImg, wmX, wmY - wmSize, wmSize, wmSize, 0, 0, wmSize, wmSize);
+          patchCtx.globalAlpha = frac * 0.5;
+          patchCtx.drawImage(ceilImg, wmX - wmSize, wmY, wmSize, wmSize, 0, 0, wmSize, wmSize);
+        }
+
+        patchCtx.globalAlpha = 1;
+        patchCtx.globalCompositeOperation = 'destination-in';
+        const grad = patchCtx.createRadialGradient(
+          wmSize * 0.5, wmSize * 0.5, wmSize * 0.25,
+          wmSize * 0.5, wmSize * 0.5, wmSize * 0.5
+        );
+        grad.addColorStop(0, 'rgba(0,0,0,1)');
+        grad.addColorStop(0.7, 'rgba(0,0,0,1)');
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        patchCtx.fillStyle = grad;
+        patchCtx.fillRect(0, 0, wmSize, wmSize);
+        patchCtx.globalCompositeOperation = 'source-over';
+
+        ctx.globalAlpha = 1;
+        ctx.drawImage(
+          patchCanvas,
+          dx + (wmX / iw) * dw,
+          dy + (wmY / ih) * dh,
+          (wmSize / iw) * dw,
+          (wmSize / ih) * dh
+        );
+      }
+
+      function render(framePos) {
+        const floorIdx = Math.max(0, Math.min(FRAME_COUNT - 1, Math.floor(framePos)));
+        const ceilIdx = Math.min(FRAME_COUNT - 1, floorIdx + 1);
+        const frac = framePos - floorIdx;
+
+        const baseIdx = findNearestLoaded(floorIdx);
+        if (baseIdx === -1) return;
+
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, width, height);
+
+        drawImageFit(frames[baseIdx], 1);
+
+        const hasCeilBlend = ceilIdx !== floorIdx && frac > 0.005 && loaded[ceilIdx] && loaded[floorIdx];
+        if (hasCeilBlend) {
+          drawImageFit(frames[ceilIdx], frac);
+        }
+
+        applyWatermarkPatch(frames[baseIdx], hasCeilBlend ? frames[ceilIdx] : null, frac);
+        ctx.globalAlpha = 1;
+      }
+
+      function tick(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+
+        const diff = targetFrame - currentFrame;
+        if (Math.abs(diff) < 0.0005) {
+          currentFrame = targetFrame;
+        } else {
+          const factor = 1 - Math.exp(-SMOOTHING_SPEED * dt);
+          currentFrame += diff * factor;
+        }
+
+        if (needsRedraw || Math.abs(currentFrame - lastRenderedFrame) > 0.0005) {
+          render(currentFrame);
+          lastRenderedFrame = currentFrame;
+          needsRedraw = false;
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      function buildLoadQueue() {
+        const order = [];
+        const seen = new Uint8Array(FRAME_COUNT);
+
+        const add = (i) => {
+          if (!seen[i]) {
+            seen[i] = 1;
+            order.push(i);
+          }
+        };
+
+        add(0);
+        for (let step = 15; step >= 1; step = Math.floor(step / 2)) {
+          for (let i = 0; i < FRAME_COUNT; i += step) add(i);
+        }
+        return order;
+      }
+
+      function preloadFrames() {
+        const queue = buildLoadQueue();
+        let cursor = 0;
+
+        function loadOne(index) {
+          return new Promise((resolve) => {
+            const img = new Image();
+            img.decoding = 'async';
+            img.onload = () => {
+              const finish = () => {
+                frames[index] = img;
+                loaded[index] = 1;
+                if (Math.abs(index - Math.round(currentFrame)) <= 1 || lastRenderedFrame === -1) {
+                  needsRedraw = true;
+                }
+                resolve();
+              };
+
+              if (typeof img.decode === 'function') {
+                img.decode().then(finish).catch(finish);
+              } else {
+                finish();
+              }
+            };
+            img.onerror = () => resolve();
+            img.src = frameSrc(index);
+          });
+        }
+
+        async function worker() {
+          while (cursor < queue.length) {
+            const idx = queue[cursor++];
+            await loadOne(idx);
+          }
+        }
+
+        for (let w = 0; w < CONCURRENCY; w++) {
+          worker();
+        }
+      }
+
+      window.addEventListener('resize', resize, { passive: true });
+      window.addEventListener('scroll', updateTargetFromScroll, { passive: true });
+
+      resize();
+      updateTargetFromScroll();
+      currentFrame = targetFrame;
+      preloadFrames();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
